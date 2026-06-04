@@ -1,0 +1,29 @@
+# Core
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+pydantic==2.7.1
+
+# PDF parsing
+pymupdf==1.24.4
+
+# LLM + structured output
+openai==1.30.1
+instructor==1.3.3
+
+# HTTP / scraping
+httpx==0.27.0
+beautifulsoup4==4.12.3
+lxml==5.2.2
+
+# Scheduling
+apscheduler==3.10.4
+
+# Database
+sqlmodel==0.0.19
+
+# Utilities
+python-dotenv==1.0.1
+loguru==0.7.2
+
+# Tests
+pytest==9.0.3
