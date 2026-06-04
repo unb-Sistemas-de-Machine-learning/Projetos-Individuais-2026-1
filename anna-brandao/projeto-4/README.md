@@ -76,6 +76,8 @@ cp .env.example .env
 
 ### 3. Iniciar o pipeline
 
+**Opção A — Pipeline completo** (requer `OPENAI_API_KEY` válida no `.env`):
+
 ```bash
 python main.py
 ```
@@ -84,6 +86,22 @@ O pipeline irá:
 1. Iniciar a coleta imediata nas RIs de MRV, Direcional e Tenda
 2. Agendar coletas subsequentes a cada 24h
 3. Disponibilizar a API em `http://localhost:8000`
+
+**Opção B — Só a API** (sem scheduler, sem necessidade de API key):
+
+```bash
+uvicorn src.api:app --reload
+```
+
+Útil para validar os endpoints com dados já existentes no banco ou inseridos manualmente.
+
+### 3.1. Rodar os testes (não requer API key)
+
+```bash
+pytest tests/ -v
+```
+
+Todos os 23 testes passam sem necessidade de chave de API.
 
 ### 4. Acessar a documentação da API
 
