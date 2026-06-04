@@ -1,6 +1,6 @@
 # Projeto 4 — Pipeline de UDA: Setor Habitacional
 
-**Disciplina:** Sistemas de Machine Learning — 2026/1  
+**Disciplina:** Gerência de Configuração e Evolução de Software (GCES) — 2026/1  
 **Aluna:** Anna Brandão  
 **Objetivo:** Pipeline end-to-end que coleta PDFs de Relações com Investidores (RI) de incorporadoras, extrai dados operacionais via LLM e os serve por API REST.
 
