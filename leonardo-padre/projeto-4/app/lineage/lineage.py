@@ -1,31 +1,28 @@
-"""
-Lineage: record the provenance of every extracted data point.
-"""
+"""Registra a proveniência (linhagem) de cada dado extraído."""
 import logging
 from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
-from app.database.models import Lineage
+from app.database.models import Linhagem
 
 logger = logging.getLogger(__name__)
 
 
-def record_lineage(
+def registrar_linhagem(
     session: Session,
-    document_id: int,
-    source_url: str,
-    source_page: int | None,
-) -> Lineage:
-    """Persist a lineage record and return it (not yet committed)."""
-    entry = Lineage(
-        document_id=document_id,
-        source_url=source_url,
-        source_page=source_page,
-        extraction_timestamp=datetime.now(timezone.utc),
+    documento_id: int,
+    source_pdf_url: str,
+    source_pdf_hash: str,
+    pagina_origem: int | None,
+) -> Linhagem:
+    entrada = Linhagem(
+        documento_id=documento_id,
+        source_pdf_url=source_pdf_url,
+        source_pdf_hash=source_pdf_hash,
+        pagina_origem=pagina_origem,
+        extraido_em=datetime.now(timezone.utc),
     )
-    session.add(entry)
-    logger.debug(
-        "Lineage recorded — doc_id=%s page=%s", document_id, source_page
-    )
-    return entry
+    session.add(entrada)
+    logger.debug("Linhagem registrada — doc_id=%s página=%s", documento_id, pagina_origem)
+    return entrada

@@ -1,4 +1,4 @@
-"""SQLAlchemy engine and session factory."""
+"""Engine SQLAlchemy e fábrica de sessões."""
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -10,10 +10,9 @@ SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 
 def init_db() -> None:
-    """Create all tables (idempotent)."""
+    """Cria todas as tabelas (idempotente)."""
     Base.metadata.create_all(bind=engine)
 
 
 def get_session() -> Session:
-    """Return a new Session. Caller is responsible for closing."""
     return SessionLocal()

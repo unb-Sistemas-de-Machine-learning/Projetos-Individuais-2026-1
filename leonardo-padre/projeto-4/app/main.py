@@ -1,12 +1,4 @@
-"""
-Application entry point.
-
-Responsibilities:
-  1. Initialise the database schema.
-  2. Schedule the pipeline with APScheduler (daily).
-  3. Run an immediate pipeline pass on startup.
-  4. Serve the FastAPI app via uvicorn.
-"""
+"""Ponto de entrada: inicializa BD, agenda pipeline diário e sobe a API."""
 import logging
 import threading
 
@@ -16,7 +8,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from app.api.main import app
 from app.config import SCHEDULE_HOUR
 from app.database.session import init_db
-from app.pipeline import run_pipeline
+from app.pipeline import executar_pipeline
 
 logging.basicConfig(
     level=logging.INFO,
@@ -25,41 +17,28 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def _start_scheduler() -> None:
+def _iniciar_scheduler() -> None:
     scheduler = BackgroundScheduler()
     scheduler.add_job(
-        run_pipeline,
-        trigger="cron",
-        hour=SCHEDULE_HOUR,
-        minute=0,
-        id="daily_pipeline",
-        replace_existing=True,
+        executar_pipeline, trigger="cron",
+        hour=SCHEDULE_HOUR, minute=0,
+        id="pipeline_diario", replace_existing=True,
     )
     scheduler.start()
-    logger.info("Scheduler started — pipeline runs daily at %sh UTC.", SCHEDULE_HOUR)
+    logger.info("Scheduler iniciado — pipeline executa diariamente às %sh UTC.", SCHEDULE_HOUR)
 
 
-def _run_initial_pipeline() -> None:
-    """Run the pipeline once at startup in a background thread."""
+def _executar_pipeline_inicial() -> None:
     def _run():
         try:
-            run_pipeline()
+            executar_pipeline()
         except Exception as exc:
-            logger.error("Initial pipeline run failed: %s", exc)
-
-    t = threading.Thread(target=_run, daemon=True, name="initial-pipeline")
-    t.start()
+            logger.error("Falha na execução inicial: %s", exc)
+    threading.Thread(target=_run, daemon=True, name="pipeline-inicial").start()
 
 
 if __name__ == "__main__":
-    logger.info("Initialising database schema…")
     init_db()
-
-    logger.info("Starting background scheduler…")
-    _start_scheduler()
-
-    logger.info("Running initial pipeline pass…")
-    _run_initial_pipeline()
-
-    logger.info("Starting API server on :8000")
+    _iniciar_scheduler()
+    _executar_pipeline_inicial()
     uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info")

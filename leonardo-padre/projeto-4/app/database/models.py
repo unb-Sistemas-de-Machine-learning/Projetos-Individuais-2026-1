@@ -1,19 +1,11 @@
-"""SQLAlchemy ORM models."""
+"""Modelos ORM SQLAlchemy."""
 from datetime import datetime, timezone
 
-from sqlalchemy import (
-    BigInteger,
-    DateTime,
-    Float,
-    ForeignKey,
-    Integer,
-    String,
-    Text,
-)
+from sqlalchemy import BigInteger, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
-def _now() -> datetime:
+def _agora() -> datetime:
     return datetime.now(timezone.utc)
 
 
@@ -21,57 +13,52 @@ class Base(DeclarativeBase):
     pass
 
 
-class Document(Base):
-    __tablename__ = "documents"
+class Documento(Base):
+    __tablename__ = "documentos"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    company: Mapped[str] = mapped_column(String(100), nullable=False)
+    empresa: Mapped[str] = mapped_column(String(100), nullable=False)
     source_url: Mapped[str] = mapped_column(Text, nullable=False)
     sha256: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
-    local_path: Mapped[str] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_now, nullable=False
-    )
+    caminho_local: Mapped[str] = mapped_column(Text, nullable=True)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_agora, nullable=False)
 
-    metrics: Mapped[list["OperationalMetric"]] = relationship(
-        back_populates="document", cascade="all, delete-orphan"
+    metricas: Mapped[list["MetricaOperacional"]] = relationship(
+        back_populates="documento", cascade="all, delete-orphan"
     )
-    lineage_records: Mapped[list["Lineage"]] = relationship(
-        back_populates="document", cascade="all, delete-orphan"
+    registros_linhagem: Mapped[list["Linhagem"]] = relationship(
+        back_populates="documento", cascade="all, delete-orphan"
     )
 
 
-class OperationalMetric(Base):
-    __tablename__ = "operational_metrics"
+class MetricaOperacional(Base):
+    __tablename__ = "metricas_operacionais"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    document_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("documents.id"), nullable=False
-    )
-    company: Mapped[str] = mapped_column(String(100), nullable=False)
-    year: Mapped[int] = mapped_column(Integer, nullable=False)
-    quarter: Mapped[int] = mapped_column(Integer, nullable=False)
-    launches_vgv: Mapped[float | None] = mapped_column(Float, nullable=True)
-    net_sales_vgv: Mapped[float | None] = mapped_column(Float, nullable=True)
-    inventory_vgv: Mapped[float | None] = mapped_column(Float, nullable=True)
+    documento_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("documentos.id"), nullable=False)
+    empresa: Mapped[str] = mapped_column(String(100), nullable=False)
+    ano: Mapped[int] = mapped_column(Integer, nullable=False)
+    trimestre: Mapped[int] = mapped_column(Integer, nullable=False)
+    lancamentos_unidades: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    lancamentos_vgv_mi: Mapped[float | None] = mapped_column(Float, nullable=True)
+    vendas_unidades: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    vendas_vgv_mi: Mapped[float | None] = mapped_column(Float, nullable=True)
+    entregas_unidades: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    estoque_unidades: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    estoque_vgv_mi: Mapped[float | None] = mapped_column(Float, nullable=True)
     vso: Mapped[float | None] = mapped_column(Float, nullable=True)
-    launched_units: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    sold_units: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
-    document: Mapped["Document"] = relationship(back_populates="metrics")
+    documento: Mapped["Documento"] = relationship(back_populates="metricas")
 
 
-class Lineage(Base):
-    __tablename__ = "lineage"
+class Linhagem(Base):
+    __tablename__ = "linhagem"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    document_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("documents.id"), nullable=False
-    )
-    source_url: Mapped[str] = mapped_column(Text, nullable=False)
-    source_page: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    extraction_timestamp: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_now, nullable=False
-    )
+    documento_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("documentos.id"), nullable=False)
+    source_pdf_url: Mapped[str] = mapped_column(Text, nullable=False)
+    source_pdf_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    pagina_origem: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    extraido_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_agora, nullable=False)
 
-    document: Mapped["Document"] = relationship(back_populates="lineage_records")
+    documento: Mapped["Documento"] = relationship(back_populates="registros_linhagem")

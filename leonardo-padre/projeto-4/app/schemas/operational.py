@@ -1,63 +1,32 @@
-"""Semantic contract for extracted operational metrics."""
+"""Contrato semântico para extração de métricas operacionais."""
+from datetime import datetime, timezone
+
 from pydantic import BaseModel, Field
 
 
-class OperationalMetrics(BaseModel):
+class MetricasOperacionais(BaseModel):
     """
-    Structured extraction of a Quarterly Operational Preview (Prévia Operacional).
-
-    All monetary values are in R$ millions (BRL).
-    All fields are optional — return None when information is absent.
-    Never invent or infer values.
+    Extração estruturada de uma Prévia Operacional Trimestral.
+    Valores monetários em R$ milhões. Campos ausentes retornam None.
+    Nunca inferir ou inventar valores.
     """
+    empresa: str = Field(description="Nome da incorporadora conforme consta no documento.")
+    ano: int = Field(description="Ano de referência (ex: 2025).")
+    trimestre: int = Field(description="Trimestre de referência, inteiro de 1 a 4.")
 
-    company: str = Field(description="Company name as stated in the document.")
-    year: int = Field(description="Reference year (e.g. 2025).")
-    quarter: int = Field(description="Reference quarter as an integer 1–4.")
+    lancamentos_unidades: int | None = Field(default=None, description="Unidades lançadas no trimestre.")
+    lancamentos_vgv_mi: float | None = Field(default=None, description="VGV de lançamentos em R$ milhões.")
+    vendas_unidades: int | None = Field(default=None, description="Unidades vendidas líquidas no trimestre.")
+    vendas_vgv_mi: float | None = Field(default=None, description="VGV de vendas líquidas em R$ milhões.")
+    entregas_unidades: int | None = Field(default=None, description="Unidades entregues no trimestre.")
+    estoque_unidades: int | None = Field(default=None, description="Estoque total de unidades ao final do trimestre.")
+    estoque_vgv_mi: float | None = Field(default=None, description="VGV do estoque em R$ milhões.")
+    vso: float | None = Field(default=None, description="VSO como decimal (ex: 0.18 para 18%).")
 
-    # VGV figures
-    launches_vgv: float | None = Field(
-        default=None,
-        description=(
-            "Total VGV launched in the quarter, in R$ millions. "
-            "Extract the absolute value only; ignore YoY comparisons."
-        ),
+    source_pdf_url: str = Field(description="URL do PDF de origem.")
+    source_pdf_hash: str = Field(description="SHA-256 do arquivo PDF.")
+    extracted_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        description="Timestamp UTC da extração.",
     )
-    net_sales_vgv: float | None = Field(
-        default=None,
-        description=(
-            "Net sales VGV (Vendas Líquidas) in the quarter, in R$ millions."
-        ),
-    )
-    inventory_vgv: float | None = Field(
-        default=None,
-        description=(
-            "Total inventory VGV (Estoque) at end of quarter, in R$ millions."
-        ),
-    )
-
-    # Ratios
-    vso: float | None = Field(
-        default=None,
-        description=(
-            "VSO (Vendas sobre Oferta) as a decimal fraction (e.g. 0.18 for 18%). "
-            "If the document shows a percentage, convert it."
-        ),
-    )
-
-    # Unit counts
-    launched_units: int | None = Field(
-        default=None,
-        description="Number of units launched in the quarter.",
-    )
-    sold_units: int | None = Field(
-        default=None,
-        description="Number of units sold (net) in the quarter.",
-    )
-
-    # Provenance
-    source_url: str = Field(description="URL of the source PDF document.")
-    source_page: int | None = Field(
-        default=None,
-        description="Page number (1-indexed) where the primary data table was found.",
-    )
+    pagina_origem: int | None = Field(default=None, description="Página onde a tabela principal foi encontrada.")

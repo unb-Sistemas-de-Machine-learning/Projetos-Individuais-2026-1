@@ -1,10 +1,10 @@
-"""API routes."""
+"""Rotas da API REST."""
 from collections.abc import Generator
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.database.models import OperationalMetric
+from app.database.models import MetricaOperacional
 from app.database.session import get_session
 
 router = APIRouter()
@@ -18,54 +18,41 @@ def get_db() -> Generator[Session, None, None]:
         session.close()
 
 
-@router.get("/health")
+@router.get("/health", summary="Verificação de saúde da API")
 def health():
     return {"status": "ok"}
 
 
-@router.get("/api/conjuntura")
+@router.get("/api/conjuntura", summary="Consultar métricas operacionais")
 def conjuntura(
-    company: str | None = Query(default=None),
-    year: int | None = Query(default=None),
-    quarter: int | None = Query(default=None),
+    empresa: str | None = Query(default=None),
+    ano: int | None = Query(default=None),
+    trimestre: int | None = Query(default=None),
     db: Session = Depends(get_db),
 ):
-    """
-    Return extracted operational metrics with optional filters.
-
-    Query params:
-      - company  (e.g. MRV, Direcional, Cury)
-      - year     (e.g. 2025)
-      - quarter  (1–4)
-    """
-    q = db.query(OperationalMetric)
-
-    if company:
-        q = q.filter(OperationalMetric.company.ilike(f"%{company}%"))
-    if year:
-        q = q.filter(OperationalMetric.year == year)
-    if quarter:
-        q = q.filter(OperationalMetric.quarter == quarter)
-
-    rows = q.order_by(
-        OperationalMetric.company,
-        OperationalMetric.year.desc(),
-        OperationalMetric.quarter.desc(),
+    q = db.query(MetricaOperacional)
+    if empresa:
+        q = q.filter(MetricaOperacional.empresa.ilike(f"%{empresa}%"))
+    if ano:
+        q = q.filter(MetricaOperacional.ano == ano)
+    if trimestre:
+        q = q.filter(MetricaOperacional.trimestre == trimestre)
+    registros = q.order_by(
+        MetricaOperacional.empresa,
+        MetricaOperacional.ano.desc(),
+        MetricaOperacional.trimestre.desc(),
     ).all()
-
     return [
         {
-            "id": r.id,
-            "company": r.company,
-            "year": r.year,
-            "quarter": r.quarter,
-            "launches_vgv": r.launches_vgv,
-            "net_sales_vgv": r.net_sales_vgv,
-            "inventory_vgv": r.inventory_vgv,
+            "id": r.id, "empresa": r.empresa, "ano": r.ano, "trimestre": r.trimestre,
+            "lancamentos_unidades": r.lancamentos_unidades,
+            "lancamentos_vgv_mi": r.lancamentos_vgv_mi,
+            "vendas_unidades": r.vendas_unidades,
+            "vendas_vgv_mi": r.vendas_vgv_mi,
+            "entregas_unidades": r.entregas_unidades,
+            "estoque_unidades": r.estoque_unidades,
+            "estoque_vgv_mi": r.estoque_vgv_mi,
             "vso": r.vso,
-            "launched_units": r.launched_units,
-            "sold_units": r.sold_units,
         }
-        for r in rows
+        for r in registros
     ]
-
