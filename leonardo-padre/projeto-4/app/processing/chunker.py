@@ -1,14 +1,7 @@
-"""
-Chunker: split page texts into manageable blocks.
-
-Strategy (simple, no embeddings):
-  - Each page becomes at least one chunk.
-  - Pages longer than MAX_CHARS are split into ~MAX_CHARS blocks,
-    breaking at newlines when possible.
-"""
+"""Chunker: divide textos de páginas em blocos de até MAX_CHARS caracteres."""
 from dataclasses import dataclass
 
-from app.processing.pdf_parser import PageText
+from app.processing.pdf_parser import TextoPagina
 
 MAX_CHARS = 2_000
 
@@ -19,31 +12,22 @@ class Chunk:
     text: str
 
 
-def chunk_pages(pages: list[PageText]) -> list[Chunk]:
-    """Convert a list of PageText into Chunks respecting MAX_CHARS."""
+def chunk_pages(paginas: list[TextoPagina]) -> list[Chunk]:
     chunks: list[Chunk] = []
-
-    for page in pages:
-        text = page.text.strip()
-        if not text:
+    for pagina in paginas:
+        texto = pagina.texto.strip()
+        if not texto:
             continue
-
-        if len(text) <= MAX_CHARS:
-            chunks.append(Chunk(page_number=page.page_number, text=text))
-        else:
-            # Split at newlines to avoid cutting words
-            lines = text.splitlines(keepends=True)
-            block = ""
-            for line in lines:
-                if len(block) + len(line) > MAX_CHARS and block:
-                    chunks.append(
-                        Chunk(page_number=page.page_number, text=block.strip())
-                    )
-                    block = ""
-                block += line
-            if block.strip():
-                chunks.append(
-                    Chunk(page_number=page.page_number, text=block.strip())
-                )
-
+        if len(texto) <= MAX_CHARS:
+            chunks.append(Chunk(page_number=pagina.numero_pagina, text=texto))
+            continue
+        linhas = texto.splitlines(keepends=True)
+        bloco = ""
+        for linha in linhas:
+            if len(bloco) + len(linha) > MAX_CHARS and bloco:
+                chunks.append(Chunk(page_number=pagina.numero_pagina, text=bloco.strip()))
+                bloco = ""
+            bloco += linha
+        if bloco.strip():
+            chunks.append(Chunk(page_number=pagina.numero_pagina, text=bloco.strip()))
     return chunks

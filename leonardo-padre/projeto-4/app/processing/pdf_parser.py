@@ -1,6 +1,4 @@
-"""
-PDF Parser: extract text page-by-page using PyMuPDF (fitz).
-"""
+"""Parser de PDF: extrai texto página a página usando PyMuPDF (fitz)."""
 import logging
 from dataclasses import dataclass
 from pathlib import Path
@@ -11,27 +9,21 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass
-class PageText:
-    page_number: int  # 1-indexed
-    text: str
+class TextoPagina:
+    numero_pagina: int
+    texto: str
 
 
-def parse_pdf(path: Path) -> list[PageText]:
-    """
-    Open a PDF and return a list of PageText, one per page.
-    Pages with no readable text are included with an empty string.
-    """
-    pages: list[PageText] = []
+def parse_pdf(caminho: Path) -> list[TextoPagina]:
+    paginas: list[TextoPagina] = []
     try:
-        doc = fitz.open(str(path))
+        doc = fitz.open(str(caminho))
     except Exception as exc:
-        logger.error("Could not open PDF %s: %s", path, exc)
-        return pages
-
-    for i, page in enumerate(doc, start=1):
-        text = page.get_text("text")
-        pages.append(PageText(page_number=i, text=text or ""))
-
+        logger.error("Não foi possível abrir o PDF %s: %s", caminho, exc)
+        return paginas
+    for i, pagina in enumerate(doc, start=1):
+        texto = pagina.get_text("text")
+        paginas.append(TextoPagina(numero_pagina=i, texto=texto or ""))
     doc.close()
-    logger.debug("Parsed %d pages from %s", len(pages), path.name)
-    return pages
+    logger.debug("Extraídas %d páginas de %s", len(paginas), caminho.name)
+    return paginas

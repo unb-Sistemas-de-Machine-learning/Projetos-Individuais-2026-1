@@ -1,6 +1,4 @@
-"""
-Downloader: fetch a PDF from a URL and persist it to local storage.
-"""
+"""Baixa PDFs a partir de URLs e os salva em storage/pdfs/."""
 import logging
 from pathlib import Path
 
@@ -12,45 +10,32 @@ from app.utils.hashing import hash_url
 logger = logging.getLogger(__name__)
 
 
-def download_pdf(url: str) -> Path | None:
+def download_pdf(url: str) -> tuple[Path, bytes] | tuple[None, None]:
     """
-    Download a PDF from *url* to STORAGE_PATH.
-
-    The filename is derived from the SHA-256 of the URL so it is
-    deterministic and collision-free.
-
-    Returns the local Path on success, None on failure.
+    Baixa o PDF de *url* para STORAGE_PATH.
+    Nome do arquivo = SHA-256 da URL (determinístico).
+    Retorna (path, bytes) em sucesso ou (None, None) em falha.
     """
-    filename = hash_url(url) + ".pdf"
-    dest: Path = STORAGE_PATH / filename
+    dest: Path = STORAGE_PATH / (hash_url(url) + ".pdf")
 
     if dest.exists():
-        logger.debug("PDF already on disk: %s", dest)
-        return dest
+        logger.debug("PDF já em disco: %s", dest)
+        return dest, dest.read_bytes()
 
     try:
-        resp = requests.get(
-            url,
-            headers=REQUEST_HEADERS,
-            timeout=REQUEST_TIMEOUT,
-            stream=True,
-        )
+        resp = requests.get(url, headers=REQUEST_HEADERS, timeout=REQUEST_TIMEOUT, stream=True)
         resp.raise_for_status()
 
         content_type = resp.headers.get("Content-Type", "")
         if "pdf" not in content_type.lower() and not url.lower().endswith(".pdf"):
-            logger.warning(
-                "URL does not appear to be a PDF (%s): %s", content_type, url
-            )
-            return None
+            logger.warning("URL não parece ser um PDF (%s): %s", content_type, url)
+            return None, None
 
-        with open(dest, "wb") as f:
-            for chunk in resp.iter_content(chunk_size=8192):
-                f.write(chunk)
-
-        logger.info("Downloaded PDF → %s", dest)
-        return dest
+        data = b"".join(resp.iter_content(chunk_size=8192))
+        dest.write_bytes(data)
+        logger.info("PDF salvo → %s", dest)
+        return dest, data
 
     except requests.RequestException as exc:
-        logger.error("Failed to download %s: %s", url, exc)
-        return None
+        logger.error("Falha ao baixar %s: %s", url, exc)
+        return None, None
