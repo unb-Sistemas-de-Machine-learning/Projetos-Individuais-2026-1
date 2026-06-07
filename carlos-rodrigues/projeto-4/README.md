@@ -5,7 +5,7 @@
 
 Este projeto implementa uma pipeline em etapas para coletar PDFs da Central de Resultados da MRV, estruturar o conteúdo com um contrato semântico e servir os dados por API.
 
-## O que já foi feito
+## O que foi feito
 
 1. Coleta automatizada dos PDFs de `Earnings Release` por ano.
 2. Catálogo local com linhagem e `sha256` para evitar duplicidade.
@@ -15,6 +15,8 @@ Este projeto implementa uma pipeline em etapas para coletar PDFs da Central de R
 6. Contrato semântico em JSON com métricas, evidência e valores ausentes como `null`.
 7. API JSON para consulta por empresa, período e dashboard estruturado.
 8. Painel HTML com janela histórica até o mesmo trimestre do ano anterior e formatação monetária padronizada.
+
+![Painel do projeto](docs/painel.png)
 
 ## Requisitos do ambiente
 
