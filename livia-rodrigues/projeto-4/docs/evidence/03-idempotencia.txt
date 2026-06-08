@@ -1,0 +1,5 @@
+Idempotência por SHA-256
+Documentos antes da 2ª passada: 3
+Documentos depois da 2ª passada: 3
+Os hashes já existiam no catálogo; nenhum reenvio ao LLM.
+(register_document é INSERT OR IGNORE; document_exists barra a duplicata)

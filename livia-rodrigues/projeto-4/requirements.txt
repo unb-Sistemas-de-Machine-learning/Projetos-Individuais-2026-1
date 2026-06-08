@@ -1,0 +1,20 @@
+# --- Núcleo do pipeline UDA ---
+pydantic>=2.6          # Contrato Semântico (validação estrita da saída do LLM)
+PyMuPDF>=1.24          # Parsing de PDF (camada de extração, sem coordenadas fixas)
+PyYAML>=6.0            # Leitura de config/sources.yaml
+
+# --- Ingestão (descoberta de PDFs nas Centrais de Resultados) ---
+requests>=2.31
+beautifulsoup4>=4.12   # parsing leve de HTML das páginas de RI
+
+# --- Motor LLM (camada de extração semântica) ---
+anthropic>=0.39        # SDK Claude (usado quando UDA_LLM_MODE=live)
+instructor>=1.3        # saída estruturada forçada a partir do contrato Pydantic
+
+# --- Camada de serviço (API REST) ---
+fastapi>=0.110
+uvicorn>=0.29
+
+# --- Testes ---
+pytest>=8.0
+httpx>=0.27            # TestClient da FastAPI

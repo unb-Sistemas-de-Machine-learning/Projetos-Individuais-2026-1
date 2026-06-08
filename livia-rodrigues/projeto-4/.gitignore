@@ -1,0 +1,14 @@
+# Artefatos gerados em runtime
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Catálogo de dados (gerado pelo pipeline) e PDFs baixados
+data/*.db
+data/raw_pdfs/
+.env
+
+# Ambiente virtual
+.venv/
+venv/

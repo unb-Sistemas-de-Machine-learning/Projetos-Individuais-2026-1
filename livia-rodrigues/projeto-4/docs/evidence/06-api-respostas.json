@@ -1,0 +1,76 @@
+{
+  "GET /api/empresas": {
+    "empresas": [
+      "Cury",
+      "Direcional",
+      "MRV",
+      "Pacaembu",
+      "Plano & Plano",
+      "Tenda"
+    ]
+  },
+  "GET /api/conjuntura?empresa=Tenda&ano=2026&trimestre=1": {
+    "filtros": {
+      "empresa": "Tenda",
+      "ano": 2026,
+      "trimestre": 1
+    },
+    "total": 2,
+    "registros": [
+      {
+        "empresa": "Tenda",
+        "ano": 2026,
+        "trimestre": 1,
+        "periodo": "1T2026",
+        "metricas": {
+          "lancamentos_vgv_brl": 1500000000.0,
+          "lancamentos_unidades": 4200,
+          "vendas_liquidas_vgv_brl": 1350000000.0,
+          "vendas_liquidas_unidades": 3900,
+          "vendas_brutas_vgv_brl": null,
+          "distratos_vgv_brl": 60000000.0,
+          "vso_percent": 19.2,
+          "landbank_vgv_brl": 12500000000.0
+        },
+        "confianca": 0.6,
+        "campos_ausentes": [
+          "vendas_brutas_vgv_brl"
+        ],
+        "observacoes": "Extração offline determinística (fallback sem LLM).",
+        "linhagem": {
+          "source_url": "https://ri.tenda.com/previa-1t26-tabela.pdf",
+          "local_path": null,
+          "doc_hash": "1a8eaaa510feab09cdca12b973596f168a5a84a6c44f2775a7b7fa0fdadff379",
+          "processed_at": "2026-06-08T14:09:13+00:00"
+        }
+      },
+      {
+        "empresa": "Tenda",
+        "ano": 2026,
+        "trimestre": 1,
+        "periodo": "1T2026",
+        "metricas": {
+          "lancamentos_vgv_brl": 1500000000.0,
+          "lancamentos_unidades": 4200,
+          "vendas_liquidas_vgv_brl": 1350000000.0,
+          "vendas_liquidas_unidades": 3900,
+          "vendas_brutas_vgv_brl": null,
+          "distratos_vgv_brl": 60000000.0,
+          "vso_percent": 19.2,
+          "landbank_vgv_brl": 12500000000.0
+        },
+        "confianca": 0.6,
+        "campos_ausentes": [
+          "vendas_brutas_vgv_brl"
+        ],
+        "observacoes": "Extração offline determinística (fallback sem LLM).",
+        "linhagem": {
+          "source_url": "https://ri.tenda.com/previa-1t26-slides.pdf",
+          "local_path": null,
+          "doc_hash": "d6ddd5bcdc7fcbbb9691d3646f0a85ff7a892d0e49c826b0b8bbf6a21700fe22",
+          "processed_at": "2026-06-08T14:09:13+00:00"
+        }
+      }
+    ]
+  }
+}

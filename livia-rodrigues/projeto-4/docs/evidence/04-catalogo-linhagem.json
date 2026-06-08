@@ -1,0 +1,40 @@
+{
+  "documentos": [
+    {
+      "doc_hash": "1a8eaaa510feab09cdca12b973596f168a5a84a6c44f2775a7b7fa0fdadff379",
+      "empresa": "Tenda",
+      "source_url": "https://ri.tenda.com/previa-1t26-tabela.pdf",
+      "local_path": null,
+      "discovered_at": "2026-06-08T14:09:13+00:00",
+      "processed_at": "2026-06-08T14:09:13+00:00",
+      "status": "processed",
+      "n_records": 1,
+      "llm_mode": "offline",
+      "note": null
+    },
+    {
+      "doc_hash": "d6ddd5bcdc7fcbbb9691d3646f0a85ff7a892d0e49c826b0b8bbf6a21700fe22",
+      "empresa": "Tenda",
+      "source_url": "https://ri.tenda.com/previa-1t26-slides.pdf",
+      "local_path": null,
+      "discovered_at": "2026-06-08T14:09:13+00:00",
+      "processed_at": "2026-06-08T14:09:13+00:00",
+      "status": "processed",
+      "n_records": 1,
+      "llm_mode": "offline",
+      "note": null
+    },
+    {
+      "doc_hash": "e53f30f5f67ebc739041680133ef33bedc87446cba7bb41ee9fbb0c4f3e65661",
+      "empresa": "Boletim",
+      "source_url": "https://github.com/.../exemplo_Boletim_Conjuntura_2025_3T.pdf",
+      "local_path": null,
+      "discovered_at": "2026-06-08T14:09:13+00:00",
+      "processed_at": "2026-06-08T14:09:13+00:00",
+      "status": "processed",
+      "n_records": 6,
+      "llm_mode": "offline",
+      "note": null
+    }
+  ]
+}

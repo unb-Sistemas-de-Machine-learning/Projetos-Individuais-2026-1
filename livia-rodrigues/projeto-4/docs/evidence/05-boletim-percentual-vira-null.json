@@ -1,0 +1,209 @@
+{
+  "descricao": "No Boletim 3T25 (só variações %%), as empresas são reconhecidas mas todas as métricas absolutas viram NULL.",
+  "registros": [
+    {
+      "empresa": "Cury",
+      "ano": 2025,
+      "trimestre": 3,
+      "periodo": "3T2025",
+      "metricas": {
+        "lancamentos_vgv_brl": null,
+        "lancamentos_unidades": null,
+        "vendas_liquidas_vgv_brl": null,
+        "vendas_liquidas_unidades": null,
+        "vendas_brutas_vgv_brl": null,
+        "distratos_vgv_brl": null,
+        "vso_percent": null,
+        "landbank_vgv_brl": null
+      },
+      "confianca": 0.2,
+      "campos_ausentes": [
+        "lancamentos_vgv_brl",
+        "lancamentos_unidades",
+        "vendas_liquidas_vgv_brl",
+        "vendas_liquidas_unidades",
+        "vendas_brutas_vgv_brl",
+        "distratos_vgv_brl",
+        "vso_percent",
+        "landbank_vgv_brl"
+      ],
+      "observacoes": "Extração offline determinística (fallback sem LLM).",
+      "linhagem": {
+        "source_url": "https://github.com/.../exemplo_Boletim_Conjuntura_2025_3T.pdf",
+        "local_path": null,
+        "doc_hash": "e53f30f5f67ebc739041680133ef33bedc87446cba7bb41ee9fbb0c4f3e65661",
+        "processed_at": "2026-06-08T14:09:13+00:00"
+      }
+    },
+    {
+      "empresa": "Direcional",
+      "ano": 2025,
+      "trimestre": 3,
+      "periodo": "3T2025",
+      "metricas": {
+        "lancamentos_vgv_brl": null,
+        "lancamentos_unidades": null,
+        "vendas_liquidas_vgv_brl": null,
+        "vendas_liquidas_unidades": null,
+        "vendas_brutas_vgv_brl": null,
+        "distratos_vgv_brl": null,
+        "vso_percent": null,
+        "landbank_vgv_brl": null
+      },
+      "confianca": 0.2,
+      "campos_ausentes": [
+        "lancamentos_vgv_brl",
+        "lancamentos_unidades",
+        "vendas_liquidas_vgv_brl",
+        "vendas_liquidas_unidades",
+        "vendas_brutas_vgv_brl",
+        "distratos_vgv_brl",
+        "vso_percent",
+        "landbank_vgv_brl"
+      ],
+      "observacoes": "Extração offline determinística (fallback sem LLM).",
+      "linhagem": {
+        "source_url": "https://github.com/.../exemplo_Boletim_Conjuntura_2025_3T.pdf",
+        "local_path": null,
+        "doc_hash": "e53f30f5f67ebc739041680133ef33bedc87446cba7bb41ee9fbb0c4f3e65661",
+        "processed_at": "2026-06-08T14:09:13+00:00"
+      }
+    },
+    {
+      "empresa": "MRV",
+      "ano": 2025,
+      "trimestre": 3,
+      "periodo": "3T2025",
+      "metricas": {
+        "lancamentos_vgv_brl": null,
+        "lancamentos_unidades": null,
+        "vendas_liquidas_vgv_brl": null,
+        "vendas_liquidas_unidades": null,
+        "vendas_brutas_vgv_brl": null,
+        "distratos_vgv_brl": null,
+        "vso_percent": null,
+        "landbank_vgv_brl": null
+      },
+      "confianca": 0.2,
+      "campos_ausentes": [
+        "lancamentos_vgv_brl",
+        "lancamentos_unidades",
+        "vendas_liquidas_vgv_brl",
+        "vendas_liquidas_unidades",
+        "vendas_brutas_vgv_brl",
+        "distratos_vgv_brl",
+        "vso_percent",
+        "landbank_vgv_brl"
+      ],
+      "observacoes": "Extração offline determinística (fallback sem LLM).",
+      "linhagem": {
+        "source_url": "https://github.com/.../exemplo_Boletim_Conjuntura_2025_3T.pdf",
+        "local_path": null,
+        "doc_hash": "e53f30f5f67ebc739041680133ef33bedc87446cba7bb41ee9fbb0c4f3e65661",
+        "processed_at": "2026-06-08T14:09:13+00:00"
+      }
+    },
+    {
+      "empresa": "Pacaembu",
+      "ano": 2025,
+      "trimestre": 3,
+      "periodo": "3T2025",
+      "metricas": {
+        "lancamentos_vgv_brl": null,
+        "lancamentos_unidades": null,
+        "vendas_liquidas_vgv_brl": null,
+        "vendas_liquidas_unidades": null,
+        "vendas_brutas_vgv_brl": null,
+        "distratos_vgv_brl": null,
+        "vso_percent": null,
+        "landbank_vgv_brl": null
+      },
+      "confianca": 0.2,
+      "campos_ausentes": [
+        "lancamentos_vgv_brl",
+        "lancamentos_unidades",
+        "vendas_liquidas_vgv_brl",
+        "vendas_liquidas_unidades",
+        "vendas_brutas_vgv_brl",
+        "distratos_vgv_brl",
+        "vso_percent",
+        "landbank_vgv_brl"
+      ],
+      "observacoes": "Extração offline determinística (fallback sem LLM).",
+      "linhagem": {
+        "source_url": "https://github.com/.../exemplo_Boletim_Conjuntura_2025_3T.pdf",
+        "local_path": null,
+        "doc_hash": "e53f30f5f67ebc739041680133ef33bedc87446cba7bb41ee9fbb0c4f3e65661",
+        "processed_at": "2026-06-08T14:09:13+00:00"
+      }
+    },
+    {
+      "empresa": "Plano & Plano",
+      "ano": 2025,
+      "trimestre": 3,
+      "periodo": "3T2025",
+      "metricas": {
+        "lancamentos_vgv_brl": null,
+        "lancamentos_unidades": null,
+        "vendas_liquidas_vgv_brl": null,
+        "vendas_liquidas_unidades": null,
+        "vendas_brutas_vgv_brl": null,
+        "distratos_vgv_brl": null,
+        "vso_percent": null,
+        "landbank_vgv_brl": null
+      },
+      "confianca": 0.2,
+      "campos_ausentes": [
+        "lancamentos_vgv_brl",
+        "lancamentos_unidades",
+        "vendas_liquidas_vgv_brl",
+        "vendas_liquidas_unidades",
+        "vendas_brutas_vgv_brl",
+        "distratos_vgv_brl",
+        "vso_percent",
+        "landbank_vgv_brl"
+      ],
+      "observacoes": "Extração offline determinística (fallback sem LLM).",
+      "linhagem": {
+        "source_url": "https://github.com/.../exemplo_Boletim_Conjuntura_2025_3T.pdf",
+        "local_path": null,
+        "doc_hash": "e53f30f5f67ebc739041680133ef33bedc87446cba7bb41ee9fbb0c4f3e65661",
+        "processed_at": "2026-06-08T14:09:13+00:00"
+      }
+    },
+    {
+      "empresa": "Tenda",
+      "ano": 2025,
+      "trimestre": 3,
+      "periodo": "3T2025",
+      "metricas": {
+        "lancamentos_vgv_brl": null,
+        "lancamentos_unidades": null,
+        "vendas_liquidas_vgv_brl": null,
+        "vendas_liquidas_unidades": null,
+        "vendas_brutas_vgv_brl": null,
+        "distratos_vgv_brl": null,
+        "vso_percent": null,
+        "landbank_vgv_brl": null
+      },
+      "confianca": 0.2,
+      "campos_ausentes": [
+        "lancamentos_vgv_brl",
+        "lancamentos_unidades",
+        "vendas_liquidas_vgv_brl",
+        "vendas_liquidas_unidades",
+        "vendas_brutas_vgv_brl",
+        "distratos_vgv_brl",
+        "vso_percent",
+        "landbank_vgv_brl"
+      ],
+      "observacoes": "Extração offline determinística (fallback sem LLM).",
+      "linhagem": {
+        "source_url": "https://github.com/.../exemplo_Boletim_Conjuntura_2025_3T.pdf",
+        "local_path": null,
+        "doc_hash": "e53f30f5f67ebc739041680133ef33bedc87446cba7bb41ee9fbb0c4f3e65661",
+        "processed_at": "2026-06-08T14:09:13+00:00"
+      }
+    }
+  ]
+}
