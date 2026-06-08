@@ -1,0 +1,52 @@
+# Fontes de dados observadas pela camada de ingestão (Centrais de Resultados / RI).
+#
+# Cada entrada descreve UMA incorporadora. O watcher visita `results_url`, encontra
+# links de PDF que casem com `pdf_match` e dispara a ingestão dos que ainda não
+# constam no Catálogo (idempotência por hash).
+#
+# `pdf_match` é uma lista de substrings/regex (case-insensitive). O escopo do desafio
+# prioriza a "Prévia Operacional", mas o Boletim consolidado também é aceito.
+
+defaults:
+  # Intervalo padrão de varredura quando rodando em modo `watch` (segundos).
+  poll_interval_seconds: 86400      # 1x por dia — não sobrecarrega o servidor da empresa
+  user_agent: "uda-conjuntura-bot/1.0 (academic; contact: livia-rodrigues)"
+  request_timeout_seconds: 30
+
+sources:
+  - empresa: MRV
+    ticker: MRVE3
+    results_url: "https://ri.mrv.com.br/informacoes-financeiras/central-de-resultados/"
+    pdf_match: ["previa operacional", "prévia operacional", "previa", "release"]
+
+  - empresa: Cury
+    ticker: CURY3
+    results_url: "https://ri.cury.net/informacoes-financeiras/central-de-resultados/"
+    pdf_match: ["previa operacional", "prévia operacional", "release de resultados"]
+
+  - empresa: Tenda
+    ticker: TEND3
+    results_url: "https://ri.tenda.com/informacoes-financeiras/central-de-resultados/"
+    pdf_match: ["previa operacional", "prévia operacional", "previa"]
+
+  - empresa: "Plano & Plano"
+    ticker: PLPL3
+    results_url: "https://ri.planoeplano.com.br/informacoes-financeiras/central-de-resultados/"
+    pdf_match: ["previa operacional", "prévia operacional"]
+
+  - empresa: Direcional
+    ticker: DIRR3
+    results_url: "https://ri.direcional.com.br/informacoes-financeiras/central-de-resultados/"
+    pdf_match: ["previa operacional", "prévia operacional", "previa"]
+
+  - empresa: Pacaembu
+    ticker: PACAEMBU
+    results_url: "https://www.pacaembu.com/ri/central-de-resultados/"
+    pdf_match: ["previa operacional", "prévia operacional"]
+
+# Fontes locais para desenvolvimento/avaliação offline (sem rede). O watcher
+# trata cada arquivo como se fosse um PDF recém-publicado por `empresa`.
+local_sources:
+  - empresa: "Consolidado (Boletim)"
+    path: "../../projeto-individual-4/exemplo_Boletim_Conjuntura_2025_3T.pdf"
+    source_url: "https://github.com/unb-Sistemas-de-Machine-learning/Projetos-Individuais-2026-1/blob/main/projeto-individual-4/exemplo_Boletim_Conjuntura_2025_3T.pdf"
