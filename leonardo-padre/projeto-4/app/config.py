@@ -6,8 +6,8 @@ DATABASE_URL: str = os.getenv(
     "DATABASE_URL", "postgresql://uda:uda_secret@localhost:5432/uda_pipeline"
 )
 GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
-OPENAI_BASE_URL: str = os.getenv("OPENAI_BASE_URL", "https://api.groq.com/openai/v1")
-OPENAI_MODEL: str = os.getenv("OPENAI_MODEL", "llama-3.3-70b-versatile")
+OPENAI_BASE_URL: str = os.getenv("OPENAI_BASE_URL", "")
+OPENAI_MODEL: str = os.getenv("OPENAI_MODEL", "")
 STORAGE_PATH: Path = Path(os.getenv("STORAGE_PATH", "storage/pdfs"))
 SCHEDULE_HOUR: int = int(os.getenv("SCHEDULE_HOUR", "8"))
 

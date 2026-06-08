@@ -1,7 +1,6 @@
 """Modelos ORM SQLAlchemy."""
 from datetime import datetime, timezone
-
-from sqlalchemy import BigInteger, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import BigInteger, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -33,6 +32,9 @@ class Documento(Base):
 
 class MetricaOperacional(Base):
     __tablename__ = "metricas_operacionais"
+    __table_args__ = (
+        UniqueConstraint("empresa", "ano", "trimestre", name="uq_metrica_periodo"),
+    )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     documento_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("documentos.id"), nullable=False)

@@ -1,14 +1,14 @@
 """
-Extrator: usa Instructor + Groq para extrair MetricasOperacionais de chunks de texto.
+Extrator: uma unica chamada LLM por documento.
 
-Fluxo em dois passos para economizar tokens:
-  1. triagem_rapida() — envia apenas os primeiros 500 chars ao LLM e verifica
-     se o documento é uma Previa Operacional. Custo: ~200 tokens.
-     Se nao for, o pipeline descarta e remove o arquivo sem processar o restante.
-  2. extrair_metricas() — filtra chunks relevantes dentro do orcamento de
-     MAX_CHARS_TOTAL e extrai o contrato completo.
+Eliminada a chamada de triagem separada -- o schema unificado tem um campo
+`relevante` que a LLM preenche primeiro. Se False, todos os outros campos
+ficam null e o pipeline descarta sem processar.
 
-Limite Groq free tier: ~12.000 TPM.
+Reducao de tokens:
+  - Prompt compacto sem repeticao, usando tabela de rotulos alternativos.
+  - MAX_CHARS_TOTAL = 8.000 chars (~2.000 tokens de contexto).
+  - Uma unica chamada de API por documento.
 """
 import logging
 
@@ -23,29 +23,53 @@ from app.schemas.operational import MetricasOperacionais
 logger = logging.getLogger(__name__)
 
 MAX_CHARS_TOTAL = 8_000
-TRIAGEM_CHARS   = 500
 
 CHUNK_KEYWORDS = [
-    "lancamento", "lancamentos", "vgv", "vendas", "unidades",
+    "vgv", "lancamento", "lancamentos", "vendas", "unidades",
     "estoque", "entrega", "entregas", "vso", "r$", "milhoes", "mil",
     "trimestre", "previa", "resultado", "operacional",
+    "lancamento", "lancamentos", "milhoes", "previa",
 ]
 
-PROMPT_SISTEMA = """
-Voce e um especialista em extracao de dados financeiros de incorporadoras imobiliarias brasileiras.
+PROMPT_SISTEMA = """\
+Extrator de dados operacionais de incorporadoras imobiliarias brasileiras.
+Saida: SOMENTE o JSON do schema. Nenhum texto adicional.
 
-Sua tarefa e extrair metricas operacionais de trechos de Previa Operacional Trimestral.
+PASSO 1 - TRIAGEM (execute primeiro):
+Defina `relevante`:
+  true  -> Previa Operacional, Release de Resultados ou Earnings Release
+  false -> qualquer outro tipo (relatorio anual, fato relevante, ata, prospecto, ITR, DFP)
+Se relevante=false: retorne null em todos os outros campos e pare.
 
-## Regras obrigatorias
+PASSO 2 - EXTRACAO (so se relevante=true):
 
-1. Extraia APENAS valores absolutos (ex: "R$ 1.200 milhoes"). Nunca percentuais de crescimento.
-2. Ignore destaques de marketing, comparacoes YoY e projecoes futuras.
-3. NAO infira nem estime nenhum numero. Se o valor nao constar explicitamente, retorne null.
-4. Valores monetarios em R$ milhoes (BRL).
-5. Se VSO aparecer como percentual (ex: "18%"), converta para decimal (0.18).
-6. Registre o numero da pagina onde a tabela principal foi encontrada (pagina_origem).
-7. Responda exclusivamente com o JSON do schema.
-8. Nunca fabrique dados.
+Periodo:
+  ano       -> inteiro 4 digitos. "1T25" -> 2025
+  trimestre -> 1T/Q1=1, 2T/Q2=2, 3T/Q3=3, 4T/Q4=4
+
+Campos e rotulos aceitos:
+  lancamentos_unidades -> "Lancamentos (un)", "Unidades Lancadas", "Units Launched"
+  lancamentos_vgv_mi   -> "VGV Lancado", "VGV Lancamentos", "Lancamentos (R$ mi)"
+  vendas_unidades      -> "Vendas Liquidas (un)", "Unidades Vendidas", "Units Sold", "Contratos Assinados"
+  vendas_vgv_mi        -> "VGV Vendas Liquidas", "VGV Vendido", "Contracted Sales VGV"
+  entregas_unidades    -> "Entregas (un)", "Unidades Entregues", "Units Delivered", "Chaves Entregues"
+  estoque_unidades     -> "Estoque (un)", "Oferta Disponivel", "Inventory Units"
+  estoque_vgv_mi       -> "VGV Estoque", "Estoque (R$ mi)", "Inventory VGV", "Oferta (R$ mi)"
+  vso                  -> "VSO", "Velocidade de Vendas", "V/O", "Taxa de Absorcao", "Sales over Supply"
+
+Conversao monetaria (resultado em R$ milhoes):
+  "R$ 850 mi" | "R$ 850 MM" | "R$ 850 milhoes" -> 850.0
+  "R$ 1,2 bi" | "R$ 1.200 mi"                  -> 1200.0
+  "1.234.000 mil"                               -> 1234.0
+
+VSO: sempre decimal. "18,5%" -> 0.185
+
+REGRAS:
+- Somente valores do trimestre corrente. Ignore acumulado anual (YTD, 9M, 6M).
+- Ignore variacoes: "+15%", "vs trimestre anterior", crescimento.
+- Prefira vendas liquidas sobre brutas se ambas presentes.
+- Valor ausente ou incerto -> null. Nunca estime.
+- Unidades -> inteiro. Monetario -> float em R$ mi. VSO -> float 0-1.
 """
 
 _cliente: instructor.Instructor | None = None
@@ -60,65 +84,24 @@ def _obter_cliente() -> instructor.Instructor:
     return _cliente
 
 
-# ── Triagem rapida ────────────────────────────────────────────────────────────
-
-class _Triagem(BaseModel):
-    e_previa_operacional: bool = Field(
-        description=(
-            "True se o documento for uma Previa Operacional Trimestral ou "
-            "Release de Resultados de incorporadora imobiliaria brasileira. "
-            "False para qualquer outro tipo de documento."
-        )
+class _Resultado(BaseModel):
+    """Schema interno: triagem + extracao em uma chamada."""
+    relevante: bool = Field(
+        description="True se for Previa Operacional, Release ou Earnings Release. False caso contrario."
     )
-    motivo: str = Field(description="Explicacao breve (1 frase) da classificacao.")
+    empresa: str | None = Field(default=None)
+    ano: int | None = Field(default=None)
+    trimestre: int | None = Field(default=None)
+    lancamentos_unidades: int | None = Field(default=None)
+    lancamentos_vgv_mi: float | None = Field(default=None)
+    vendas_unidades: int | None = Field(default=None)
+    vendas_vgv_mi: float | None = Field(default=None)
+    entregas_unidades: int | None = Field(default=None)
+    estoque_unidades: int | None = Field(default=None)
+    estoque_vgv_mi: float | None = Field(default=None)
+    vso: float | None = Field(default=None)
+    pagina_origem: int | None = Field(default=None)
 
-
-def triagem_rapida(chunks: list[Chunk], empresa: str) -> bool:
-    """
-    Envia apenas os primeiros TRIAGEM_CHARS do documento ao LLM e verifica
-    se ele e uma Previa Operacional ou Release de Resultados.
-
-    Retorna True se deve ser processado, False se deve ser descartado.
-    Em caso de falha na triagem, retorna True (melhor falso positivo que falso negativo).
-    """
-    if not chunks:
-        return False
-
-    amostra = chunks[0].text[:TRIAGEM_CHARS]
-
-    try:
-        resultado: _Triagem = _obter_cliente().chat.completions.create(
-            model=OPENAI_MODEL,
-            response_model=_Triagem,
-            messages=[
-                {
-                    "role": "system",
-                    "content": (
-                        "Voce classifica documentos de incorporadoras imobiliarias brasileiras. "
-                        "Responda apenas com o JSON solicitado."
-                    ),
-                },
-                {
-                    "role": "user",
-                    "content": f"Empresa: {empresa}\n\nInicio do documento:\n{amostra}",
-                },
-            ],
-            max_retries=1,
-        )
-        logger.info(
-            "[%s] Triagem: %s | %s",
-            empresa,
-            "relevante" if resultado.e_previa_operacional else "descartado",
-            resultado.motivo,
-        )
-        return resultado.e_previa_operacional
-
-    except Exception as exc:
-        logger.warning("[%s] Triagem falhou (%s) — prosseguindo com extracao.", empresa, exc)
-        return True
-
-
-# ── Selecao de chunks ─────────────────────────────────────────────────────────
 
 def _chunk_tem_dados(chunk: Chunk) -> bool:
     lower = chunk.text.lower()
@@ -126,16 +109,10 @@ def _chunk_tem_dados(chunk: Chunk) -> bool:
 
 
 def _selecionar_chunks(chunks: list[Chunk]) -> list[Chunk]:
-    """Seleciona chunks relevantes dentro do orcamento de MAX_CHARS_TOTAL."""
-    relevantes = sorted(
-        [c for c in chunks if _chunk_tem_dados(c)],
-        key=lambda c: c.page_number,
-    )
-    restantes = [c for c in chunks if not _chunk_tem_dados(c)]
-
+    relevantes = sorted([c for c in chunks if _chunk_tem_dados(c)], key=lambda c: c.page_number)
+    restantes  = [c for c in chunks if not _chunk_tem_dados(c)]
     selecionados: list[Chunk] = []
     total = 0
-
     for chunk in relevantes + restantes:
         espaco = MAX_CHARS_TOTAL - total
         if espaco <= 0:
@@ -143,20 +120,14 @@ def _selecionar_chunks(chunks: list[Chunk]) -> list[Chunk]:
         if len(chunk.text) <= espaco:
             selecionados.append(chunk)
             total += len(chunk.text)
-        elif espaco > 200:
-            selecionados.append(Chunk(page_number=chunk.page_number,
-                                      text=chunk.text[:espaco]))
+        elif espaco > 300:
+            selecionados.append(Chunk(page_number=chunk.page_number, text=chunk.text[:espaco]))
             total += espaco
             break
-
-    logger.info(
-        "Chunks: %d total, %d relevantes, %d enviados (%d chars / %d max)",
-        len(chunks), len(relevantes), len(selecionados), total, MAX_CHARS_TOTAL,
-    )
+    logger.info("Chunks: %d total, %d relevantes, %d enviados (%d chars)",
+                len(chunks), len(relevantes), len(selecionados), total)
     return selecionados
 
-
-# ── Extracao completa ─────────────────────────────────────────────────────────
 
 def extrair_metricas(
     chunks: list[Chunk],
@@ -164,40 +135,61 @@ def extrair_metricas(
     source_pdf_url: str,
     source_pdf_hash: str,
 ) -> MetricasOperacionais | None:
+    """
+    Unica chamada LLM: decide relevancia e extrai metricas simultaneamente.
+    Retorna None se irrelevante ou em caso de falha.
+    """
     if not chunks:
-        logger.warning("Nenhum chunk para extrair da empresa %s", empresa)
+        logger.warning("Nenhum chunk para %s", empresa)
         return None
-
     chunks_enviados = _selecionar_chunks(chunks)
     if not chunks_enviados:
         logger.warning("Nenhum chunk relevante para %s", empresa)
         return None
-
-    texto_documento = "\n\n---\n\n".join(
-        f"[Pagina {c.page_number}]\n{c.text}" for c in chunks_enviados
-    )
-    prompt_usuario = (
-        f"Empresa: {empresa}\n"
-        f"URL do PDF: {source_pdf_url}\n"
-        f"SHA-256: {source_pdf_hash}\n\n"
-        f"Trechos do documento:\n\n{texto_documento}"
-    )
-
+    texto = "\n\n---\n\n".join(f"[Pagina {c.page_number}]\n{c.text}" for c in chunks_enviados)
+    prompt_usuario = f"Empresa: {empresa}\n\n{texto}"
     try:
-        resultado: MetricasOperacionais = _obter_cliente().chat.completions.create(
+        r: _Resultado = _obter_cliente().chat.completions.create(
             model=OPENAI_MODEL,
-            response_model=MetricasOperacionais,
+            response_model=_Resultado,
             messages=[
                 {"role": "system", "content": PROMPT_SISTEMA},
                 {"role": "user", "content": prompt_usuario},
             ],
             max_retries=2,
         )
-        logger.info(
-            "Extracao concluida — %s T%s/%s",
-            resultado.empresa, resultado.trimestre, resultado.ano,
-        )
-        return resultado
     except Exception as exc:
-        logger.error("Falha na extracao via LLM para %s: %s", empresa, exc)
+        logger.error("Falha LLM para %s: %s", empresa, exc)
         return None
+    if not r.relevante:
+        logger.info("[%s] Documento irrelevante -- descartado.", empresa)
+        return None
+    if not r.empresa or r.ano is None or r.trimestre is None:
+        logger.warning("[%s] Campos obrigatorios ausentes.", empresa)
+        return None
+    resultado = MetricasOperacionais(
+        empresa=r.empresa,
+        ano=r.ano,
+        trimestre=r.trimestre,
+        lancamentos_unidades=r.lancamentos_unidades,
+        lancamentos_vgv_mi=r.lancamentos_vgv_mi,
+        vendas_unidades=r.vendas_unidades,
+        vendas_vgv_mi=r.vendas_vgv_mi,
+        entregas_unidades=r.entregas_unidades,
+        estoque_unidades=r.estoque_unidades,
+        estoque_vgv_mi=r.estoque_vgv_mi,
+        vso=r.vso,
+        source_pdf_url=source_pdf_url,
+        source_pdf_hash=source_pdf_hash,
+        pagina_origem=r.pagina_origem,
+    )
+    logger.info("Extracao: %s T%s/%s | lanc=%s | vendas=%s | estoque=%s | vso=%s",
+                resultado.empresa, resultado.trimestre, resultado.ano,
+                resultado.lancamentos_vgv_mi, resultado.vendas_vgv_mi,
+                resultado.estoque_vgv_mi, resultado.vso)
+    return resultado
+
+
+def triagem_rapida(chunks: list[Chunk], empresa: str) -> bool:
+    """Obsoleto: triagem agora ocorre dentro de extrair_metricas."""
+    return True
