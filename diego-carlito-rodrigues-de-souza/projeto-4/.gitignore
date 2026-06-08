@@ -1,0 +1,10 @@
+# Dados
+data/
+
+# Ambientes
+venv/
+env/
+__pycache__/
+
+# Credenciais
+.env
