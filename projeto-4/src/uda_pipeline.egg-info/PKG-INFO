@@ -1,0 +1,111 @@
+Metadata-Version: 2.4
+Name: uda-pipeline
+Version: 0.1.0
+Summary: Pipeline de UDA para ingestao, catalogo e API de conjuntura
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi<1.0,>=0.115
+Requires-Dist: uvicorn[standard]<1.0,>=0.30
+Requires-Dist: pydantic<3.0,>=2.8
+Requires-Dist: requests<3.0,>=2.32
+Requires-Dist: beautifulsoup4<5.0,>=4.12
+Requires-Dist: pymupdf<2.0,>=1.24
+Requires-Dist: APScheduler<4.0,>=3.10
+Requires-Dist: openai<2.0,>=1.40
+Provides-Extra: dev
+Requires-Dist: pytest<9.0,>=8.0; extra == "dev"
+Requires-Dist: ruff<1.0,>=0.12; extra == "dev"
+Requires-Dist: mypy<2.0,>=1.8; extra == "dev"
+
+# UDA Pipeline
+
+Base do projeto para o desafio de Pipeline de UDA (Unstructured Data Analysis).
+
+## Objetivo desta base
+
+- Catálogo de documentos com hash para idempotencia.
+- Estrutura inicial de extração com contrato semantico.
+- API para consulta por empresa e periodo.
+
+## Como executar
+
+1. Criar e ativar um ambiente virtual Python 3.11.
+2. Instalar dependencias.
+3. Rodar a API com:
+
+```bash
+uvicorn uda_pipeline.main:app --reload
+```
+
+## Endpoints iniciais
+
+- `GET /health`
+- `GET /api/conjuntura`
+- `GET /api/documents`
+- `POST /api/documents`
+- `POST /api/collector/run`
+- `GET /api/collector/logs`
+
+Exemplo de entrada para `POST /api/documents`:
+
+```json
+{
+	"company": "MRV",
+	"source_url": "https://exemplo.com/relatorio.pdf",
+	"published_year": 2025,
+	"published_quarter": 3
+}
+```
+
+## Coletor automático
+
+Para ativar a observação automática, configure as fontes de RI em `src/uda_pipeline/settings.py` no campo `ri_sources`.
+
+Cada fonte precisa de:
+
+- `company`
+- `listing_url`
+
+O fluxo executa:
+
+1. leitura da página de RI;
+2. descoberta de links `.pdf`;
+3. download do PDF;
+4. cálculo de hash do arquivo;
+5. gravação em `data/raw_pdfs`;
+6. extração do texto integral com PyMuPDF.
+
+## Extração Semântica e Fallback
+
+O projeto tenta usar um LLM para extração semântica quando `OPENAI_API_KEY` está configurada; caso contrário, um extrator heurístico local é usado como fallback.
+
+### Comandos úteis
+
+Ativar venv e instalar dependências (se necessário):
+
+```powershell
+# Windows PowerShell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+& .venv\Scripts\Activate.ps1
+pip install -e .
+```
+
+Rodar a API localmente:
+
+```bash
+uvicorn uda_pipeline.main:app --reload
+```
+
+Executar extração para todos os documentos (usa LLM se `OPENAI_API_KEY` estiver setada, senão usa heurística):
+
+```bash
+python scripts/run_extract_all.py
+```
+
+Endpoints úteis:
+
+- `POST /api/collector/run` - força uma varredura das fontes de RI configuradas.
+- `POST /api/documents/{document_hash}/extract` - tenta extração via LLM (requere `OPENAI_API_KEY`).
+- `POST /api/documents/{document_hash}/extract/heuristic` - executa a extração heurística local.
+- `GET /api/conjuntura?empresa=...&ano=...&trimestre=...` - consulta métricas extraídas.
+
