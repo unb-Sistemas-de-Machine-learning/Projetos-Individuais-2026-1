@@ -1,0 +1,13 @@
+fastapi<1.0,>=0.115
+uvicorn[standard]<1.0,>=0.30
+pydantic<3.0,>=2.8
+requests<3.0,>=2.32
+beautifulsoup4<5.0,>=4.12
+pymupdf<2.0,>=1.24
+APScheduler<4.0,>=3.10
+openai<2.0,>=1.40
+
+[dev]
+pytest<9.0,>=8.0
+ruff<1.0,>=0.12
+mypy<2.0,>=1.8
