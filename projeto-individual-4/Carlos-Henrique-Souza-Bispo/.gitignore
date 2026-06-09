@@ -1,0 +1,11 @@
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+data/*.db
+data/*.log
+data/*.jsonl
+data/*.pid
+data/pdfs/
+data/images/
