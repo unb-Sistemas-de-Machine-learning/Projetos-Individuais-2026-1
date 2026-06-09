@@ -1,22 +1,20 @@
 from fastapi import FastAPI
 from typing import List, Optional
-from database import dados_conjuntura
-from contract import ConjunturaHabitacional
+from database import init_db, query_conjuntura
+from contract import RegistroConjuntura
 
 app = FastAPI(title="API Conjuntura Habitacional - Ministério das Cidades")
 
-@app.get("/api/conjuntura", response_model=List[ConjunturaHabitacional])
+
+@app.on_event("startup")
+def _startup():
+    init_db()
+
+
+@app.get("/api/conjuntura", response_model=List[RegistroConjuntura])
 def get_conjuntura(
-    empresa: Optional[str] = None, 
-    ano: Optional[int] = None, 
-    trimestre: Optional[int] = None
+    empresa: Optional[str] = None,
+    ano: Optional[int] = None,
+    trimestre: Optional[int] = None,
 ):
-    resultados = dados_conjuntura
-    if empresa:
-        resultados = [r for r in resultados if r.empresa.lower() == empresa.lower()]
-    if ano:
-        resultados = [r for r in resultados if r.ano == ano]
-    if trimestre:
-        resultados = [r for r in resultados if r.trimestre == trimestre]
-        
-    return resultados
+    return query_conjuntura(empresa=empresa, ano=ano, trimestre=trimestre)

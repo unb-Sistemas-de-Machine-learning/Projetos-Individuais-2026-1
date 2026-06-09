@@ -152,9 +152,16 @@ python scraper.py
 Ele varrerá as páginas web listadas, fará o download dos arquivos novos para a pasta `/downloads` e invocará o extrator (Gemini) em cadeia para cada um deles.
 
 ### Consultando os Dados Processados
-Depois de ter executado os arquivos (seja pela pasta local ou pelo scraper), inicie o servidor da API para visualizar os dados consolidados:
+A ingestão grava os dados em um **Catálogo de Dados persistente em SQLite** (`catalogo.db`, criado automaticamente na primeira execução). Como o catálogo fica em disco, ele garante:
+- **Idempotência entre execuções**: um PDF já processado (mesmo hash SHA-256) é ignorado mesmo depois de reiniciar o processo, evitando custos desnecessários de API.
+- **Linhagem (data lineage)**: cada linha guarda o `source_url`, o `file_hash` e a `data_extracao` do PDF de origem.
+- **Compartilhamento entre processos**: o scraper (um processo) e a API (outro processo, via `uvicorn`) leem/escrevem o mesmo catálogo.
+
+Depois de ter executado a ingestão (seja pela pasta local ou pelo scraper), inicie o servidor da API para visualizar os dados consolidados:
 
 ```bash
 uvicorn api:app --reload
 ```
-Abra no seu navegador: `http://localhost:8000/api/conjuntura` ou experimente com filtros como `http://localhost:8000/api/conjuntura?empresa=MRV`
+Abra no seu navegador: `http://localhost:8000/api/conjuntura` ou experimente com filtros como `http://localhost:8000/api/conjuntura?empresa=MRV&ano=2025&trimestre=3`
+
+A documentação interativa (Swagger) fica em `http://localhost:8000/docs`.

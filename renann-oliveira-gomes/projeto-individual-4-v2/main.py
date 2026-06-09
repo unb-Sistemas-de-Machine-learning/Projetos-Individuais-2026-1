@@ -1,40 +1,43 @@
 import os
 import argparse
 import glob
+from datetime import datetime, timezone
+
 from ingestion import calculate_file_hash, extract_text_from_pdf
 from extraction import extract_metrics_with_gemini
-from database import processed_hashes, dados_conjuntura
+from database import init_db, is_processed, save_registros
+
 
 def processar_novo_relatorio(caminho_pdf: str, source_url: str):
-    """Pipeline principal executado toda vez que um novo PDF é detectado."""
     print(f"[{caminho_pdf}] Iniciando pipeline...")
-    
-    # 1. Idempotência e Linhagem
+
     file_hash = calculate_file_hash(caminho_pdf)
-    if file_hash in processed_hashes:
+    if is_processed(file_hash):
         print(f"[{caminho_pdf}] Arquivo ignorado - já computado no catálogo (Hash: {file_hash}).")
         return
-        
-    # 2. Ingestão - Extração Bruta
+
     print(f"[{caminho_pdf}] Extraindo layout do arquivo via PyMuPDF...")
     texto_bruto = extract_text_from_pdf(caminho_pdf)
-    
-    # 3. Módulo UDA - Inteligência Artificial
+
     print(f"[{caminho_pdf}] Interrogando LLM Gemini via Contrato Semântico...")
-    dados_estruturados = extract_metrics_with_gemini(texto_bruto)
-    
-    # 4. Inserção no Catálogo
-    processed_hashes.add(file_hash)
-    dados_conjuntura.append(dados_estruturados)
-    print(f"[{caminho_pdf}] Processamento Finalizado! Registros armazenados no banco.")
-    print(f"Output: {dados_estruturados.model_dump_json(indent=2)}\n")
+    registros = extract_metrics_with_gemini(texto_bruto)
+
+    data_extracao = datetime.now(timezone.utc).isoformat()
+    save_registros(registros, file_hash=file_hash, source_url=source_url, data_extracao=data_extracao)
+    print(f"[{caminho_pdf}] Processamento Finalizado! {len(registros)} registro(s) armazenado(s) no catálogo.")
+    for reg in registros:
+        print(f"  -> {reg.model_dump_json()}")
+    print()
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Pipeline UDA - Ingestão de PDFs")
     parser.add_argument("--folder", type=str, help="Caminho da pasta contendo os PDFs para processamento em lote")
     parser.add_argument("--file", type=str, help="Caminho de um arquivo PDF específico para processamento")
-    
+
     args = parser.parse_args()
+
+    init_db()
 
     if args.folder:
         folder_path = args.folder
@@ -43,9 +46,9 @@ if __name__ == "__main__":
         if not pdf_files:
             print("Nenhum arquivo PDF encontrado na pasta informada.")
         for pdf_path in pdf_files:
-            processar_novo_relatorio(pdf_path, source_url="upload_local_lote")
+            processar_novo_relatorio(pdf_path, source_url=os.path.abspath(pdf_path))
     elif args.file:
-        processar_novo_relatorio(args.file, source_url="upload_local")
+        processar_novo_relatorio(args.file, source_url=os.path.abspath(args.file))
     else:
         print("Orquestrador pronto.")
         print("Dica: Use 'python main.py --folder <caminho>' ou 'python main.py --file <caminho>' para ingestão manual.")
