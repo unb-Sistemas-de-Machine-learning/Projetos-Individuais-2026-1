@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UDA Habitacional</title>
+    <link rel="stylesheet" href="/static/styles.css?v=20260609-ui2" />
+    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script defer src="/static/app.js?v=20260609-ui2"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <i data-lucide="building-2"></i>
+          </div>
+          <div>
+            <h1>UDA Habitacional</h1>
+            <p>RI, PDFs e metricas operacionais</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span class="status-pill" id="apiStatus">
+            <span class="status-dot"></span>
+            Conectando
+          </span>
+          <a class="icon-button" href="/docs" title="Swagger" aria-label="Abrir Swagger">
+            <i data-lucide="file-code-2"></i>
+          </a>
+          <button class="icon-text-button" id="refreshBtn" type="button">
+            <i data-lucide="refresh-cw"></i>
+            Atualizar
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="toolbar" aria-label="Filtros">
+          <label>
+            Empresa
+            <select id="empresaFilter">
+              <option value="">Todas</option>
+            </select>
+          </label>
+          <label>
+            Periodo
+            <select id="periodoFilter">
+              <option value="">Todos</option>
+            </select>
+          </label>
+          <label>
+            Trimestre
+            <select id="trimestreFilter">
+              <option value="">Todos</option>
+              <option value="1">1T</option>
+              <option value="2">2T</option>
+              <option value="3">3T</option>
+              <option value="4">4T</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="ops-grid">
+          <article class="panel scrape-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Scraping RI</h2>
+                <p>Portais das incorporadoras</p>
+              </div>
+              <span class="panel-badge" id="scrapeBadge">Pronto</span>
+            </div>
+            <div class="scrape-controls">
+              <label>
+                Empresa RI
+                <select id="scrapeEmpresa">
+                  <option value="">Todas</option>
+                </select>
+              </label>
+              <label>
+                Limite
+                <input id="scrapeMaxLinks" type="number" min="1" max="5" value="1" />
+              </label>
+              <button class="icon-text-button" id="discoverBtn" type="button">
+                <i data-lucide="search"></i>
+                Buscar links
+              </button>
+              <button class="icon-text-button primary" id="processBtn" type="button">
+                <i data-lucide="play"></i>
+                Processar PDFs
+              </button>
+            </div>
+            <div class="scrape-output" id="scrapeOutput">Nenhuma varredura nesta sessao</div>
+          </article>
+
+          <article class="panel pdf-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>PDFs Salvos</h2>
+                <p id="pdfCacheDir">data/pdfs</p>
+              </div>
+              <span class="panel-badge" id="pdfCacheCount">0 arquivos</span>
+            </div>
+            <div class="pdf-list" id="pdfCacheList"></div>
+          </article>
+        </section>
+
+        <section class="kpi-grid" aria-label="Resumo">
+          <article class="kpi-card tone-teal">
+            <span>Registros</span>
+            <strong id="kpiRegistros">0</strong>
+            <small>dados salvos</small>
+          </article>
+          <article class="kpi-card tone-blue">
+            <span>PDFs OK</span>
+            <strong id="kpiPdfsOk">0</strong>
+            <small>processados</small>
+          </article>
+          <article class="kpi-card tone-amber">
+            <span>Empresas</span>
+            <strong id="kpiEmpresas">0</strong>
+            <small>com dados</small>
+          </article>
+          <article class="kpi-card tone-rose">
+            <span>Falhas</span>
+            <strong id="kpiFalhas">0</strong>
+            <small>no catalogo</small>
+          </article>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Visao Operacional</h2>
+                <p id="chartCaption">Metricas consolidadas por empresa</p>
+              </div>
+              <span class="panel-badge" id="resultCount">0 registros</span>
+            </div>
+            <canvas id="overviewChart" height="240" aria-label="Grafico de metricas"></canvas>
+            <div class="chart-tooltip" id="chartTooltip" hidden></div>
+            <div class="metric-bars" id="metricBars"></div>
+          </article>
+
+          <article class="panel status-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Pipeline</h2>
+                <p>Ultimos PDFs detectados</p>
+              </div>
+              <span class="panel-badge" id="pdfCount">0 PDFs</span>
+            </div>
+            <div class="status-list" id="statusList"></div>
+          </article>
+        </section>
+
+        <section class="panel table-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Dados Extraidos</h2>
+              <p>Valores absolutos validados pelo contrato semantico</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Empresa</th>
+                  <th>Periodo</th>
+                  <th>Lanc. un.</th>
+                  <th>Lanc. VGV</th>
+                  <th>Vendas un.</th>
+                  <th>Vendas VGV</th>
+                  <th>VSO</th>
+                  <th>Estoque</th>
+                  <th>Fonte</th>
+                </tr>
+              </thead>
+              <tbody id="dadosTable">
+                <tr>
+                  <td colspan="9" class="empty-cell">Carregando dados</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
