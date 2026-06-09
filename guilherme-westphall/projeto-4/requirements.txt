@@ -1,0 +1,7 @@
+beautifulsoup4==4.12.3
+google-genai==1.49.0
+pydantic==2.12.4
+pypdf==6.2.0
+pytest==8.2.2
+python-dotenv==1.0.1
+requests==2.32.3
