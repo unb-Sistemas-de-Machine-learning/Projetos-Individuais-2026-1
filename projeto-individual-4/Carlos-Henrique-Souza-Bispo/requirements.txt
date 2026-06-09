@@ -1,0 +1,34 @@
+# Pipeline UDA - Setor Habitacional
+
+# LLM
+google-genai>=1.0.0
+
+# PDF processing
+PyMuPDF>=1.24.0
+pdfplumber>=0.11.0
+pytesseract>=0.3.10
+Pillow>=10.0.0
+
+# Web scraping
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=5.0.0
+selenium>=4.20.0
+feedparser>=6.0.0
+
+# Data validation
+pydantic>=2.6.0
+
+# Database
+sqlalchemy>=2.0.0
+
+# API
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+httpx>=0.27.0
+
+# Scheduling
+APScheduler>=3.10.0
+
+# Utilities
+python-dotenv>=1.0.0
