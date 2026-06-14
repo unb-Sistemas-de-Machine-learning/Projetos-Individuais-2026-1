@@ -1,0 +1,9 @@
+# Mattpocock skills (instalados via skills-lock.json, não versionados)
+.agents/
+# Symlinks para .agents/skills/ (recriados após reinstalar via skills-lock.json)
+.claude/skills/
+.env
+.venv/
+__pycache__/
+*.pyc
+catalogo.db
