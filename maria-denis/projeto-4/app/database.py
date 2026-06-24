@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.models.orm import Base
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./conjuntura.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./data/conjuntura.db")
 
 _connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
