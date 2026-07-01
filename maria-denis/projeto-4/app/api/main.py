@@ -12,6 +12,7 @@ Endpoints:
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from typing import Any, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query
@@ -19,6 +20,13 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db, init_db
 from app.models.orm import Documento, Metrica
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI):
+    init_db()
+    yield
+
 
 app = FastAPI(
     title="Conjuntura Habitacional — Catálogo UDA",
@@ -28,12 +36,8 @@ app = FastAPI(
         "documentos de RI (prévias operacionais, releases de resultado, apresentações)."
     ),
     version="1.0.0",
+    lifespan=_lifespan,
 )
-
-
-@app.on_event("startup")
-def _startup() -> None:
-    init_db()
 
 
 @app.get(
