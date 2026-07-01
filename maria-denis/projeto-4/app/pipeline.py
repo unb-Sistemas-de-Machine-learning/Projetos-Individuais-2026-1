@@ -25,7 +25,6 @@ import os
 
 from sqlalchemy.orm import Session
 
-from app import config
 from app.database import SessionLocal, init_db
 from app.extraction.hasher import calcular_hash, documento_ja_processado
 from app.extraction.llm_extractor import extrair_metricas

@@ -1,6 +1,6 @@
 """Testes de orquestração do pipeline com mocks de LLM e scraper."""
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pymupdf
 import pytest
