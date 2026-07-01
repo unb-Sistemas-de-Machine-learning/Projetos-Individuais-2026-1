@@ -1,6 +1,6 @@
 import httpx
 import logging
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -81,7 +81,7 @@ class ProcessarRequest(BaseModel):
 @router.post("/processar", status_code=202)
 def processar_pdf(req: ProcessarRequest, db: Session = Depends(get_db)):
     try:
-        response = httpx.get(req.url, follow_redirects=True, timeout=30)
+        response = httpx.get(req.url, follow_redirects=True, timeout=60)
         response.raise_for_status()
         pdf_bytes = response.content
     except httpx.HTTPError as e:
@@ -105,6 +105,37 @@ def processar_pdf(req: ProcessarRequest, db: Session = Depends(get_db)):
 
     crud.salvar_dado_operacional(db, resultado)
     registrar_no_catalogo(db, hash_doc, req.url, req.empresa, status=crud.status_extracao(resultado))
+
+    return {"status": "processado", "hash_documento": hash_doc, "empresa": resultado.empresa, "ano": resultado.ano, "trimestre": resultado.trimestre}
+
+
+# ── POST /api/processar-arquivo ──────────────────────────────────────────────
+
+@router.post("/processar-arquivo", status_code=202)
+def processar_arquivo(
+    empresa: str = Form(...),
+    arquivo: UploadFile = File(...),
+    db: Session = Depends(get_db),
+):
+    pdf_bytes = arquivo.file.read()
+    hash_doc = calcular_hash(pdf_bytes)
+
+    if ja_processado(hash_doc, db):
+        return {"status": "duplicado", "hash_documento": hash_doc}
+
+    paginas = extrair_paginas_de_bytes(pdf_bytes)
+    if not paginas:
+        registrar_no_catalogo(db, hash_doc, arquivo.filename, empresa, status="erro_validacao", erro_detalhe="Nenhuma página com dados encontrada.")
+        raise HTTPException(status_code=422, detail="PDF sem páginas com dados numéricos.")
+
+    resultado = extrair_dados(paginas, fonte_url=arquivo.filename, hash_documento=hash_doc)
+
+    if isinstance(resultado, ErroExtracao):
+        registrar_no_catalogo(db, hash_doc, arquivo.filename, empresa, status="erro_validacao", erro_detalhe=resultado.json_bruto)
+        raise HTTPException(status_code=422, detail=f"Contrato semântico rejeitou os dados: {resultado.motivo}")
+
+    crud.salvar_dado_operacional(db, resultado)
+    registrar_no_catalogo(db, hash_doc, arquivo.filename, empresa, status=crud.status_extracao(resultado))
 
     return {"status": "processado", "hash_documento": hash_doc, "empresa": resultado.empresa, "ano": resultado.ano, "trimestre": resultado.trimestre}
 
