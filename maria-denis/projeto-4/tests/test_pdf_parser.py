@@ -56,11 +56,41 @@ def test_escolhe_chunking_semantico_para_documento_longo(tmp_path):
     assert escolher_estrategia(paginas) is EstrategiaChunking.CHUNKING_SEMANTICO
 
 
+def _criar_pdf_com_textbox(caminho, textos_por_pagina):
+    """Usa insert_textbox para garantir que textos longos sejam gravados integralmente.
+
+    insert_text trunca na margem direita; insert_textbox quebra linhas dentro
+    do Rect fornecido, preservando todos os caracteres.
+    """
+    documento = pymupdf.open()
+    area = pymupdf.Rect(50, 50, 545, 750)
+    for texto in textos_por_pagina:
+        pagina = documento.new_page()
+        if texto:
+            pagina.insert_textbox(area, texto)
+    documento.save(str(caminho))
+    documento.close()
+
+
 def test_paginas_com_pouco_texto_vao_para_fallback_de_imagem(tmp_path):
     caminho = tmp_path / "slide_com_grafico.pdf"
-    texto_normal = "Texto normal de um slide com conteudo textual suficiente para passar do limiar"
-    textos = [texto_normal] * 5 + [""]
-    _criar_pdf(caminho, textos)
+    # Usa insert_textbox (não insert_text) para que o texto longo não seja
+    # truncado na margem direita — cada linha quebra dentro do Rect.
+    texto_normal = (
+        "Quarterly operational preview.\n"
+        "Net contracted sales reached BRL 2500M in the period.\n"
+        "Total launches reached BRL 2800M with strong VSO performance.\n"
+        "Gross margin was 35 percent. Delivered units: 4200.\n"
+        "Net revenue grew year over year. Positive cash generation."
+    )
+    documento = pymupdf.open()
+    area = pymupdf.Rect(50, 50, 545, 750)
+    for _ in range(5):
+        pag = documento.new_page()
+        pag.insert_textbox(area, texto_normal)
+    documento.new_page()  # página 6: sem texto → baixa densidade → fallback
+    documento.save(str(caminho))
+    documento.close()
 
     paginas = extrair_paginas(str(caminho))
 

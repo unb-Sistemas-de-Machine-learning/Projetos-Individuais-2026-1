@@ -76,7 +76,9 @@ def test_descobrir_propaga_empresa():
 
 
 def test_descobrir_levanta_erro_em_falha_http():
+    import requests
+
     sessao = MagicMock()
-    sessao.get.side_effect = Exception("timeout")
+    sessao.get.side_effect = requests.exceptions.ConnectionError("timeout")
     with pytest.raises(RuntimeError, match="MRV"):
         descobrir_novos_documentos(EMPRESA_TESTE, set(), sessao=sessao)

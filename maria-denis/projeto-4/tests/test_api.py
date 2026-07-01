@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app.api.main import app
 from app.database import get_db
@@ -15,7 +16,13 @@ from app.models.schema import ConfiancaExtracao, TipoDocumento
 
 @pytest.fixture
 def db_teste():
-    engine = create_engine("sqlite:///:memory:")
+    # StaticPool força o mesmo objeto de conexão em todas as threads/chamadas,
+    # garantindo que o banco :memory: não seja recriado vazio a cada acesso.
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
     Base.metadata.create_all(engine)
     Session = sessionmaker(bind=engine)
     db = Session()
