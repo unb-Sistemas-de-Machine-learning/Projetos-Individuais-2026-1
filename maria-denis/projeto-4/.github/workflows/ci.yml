@@ -1,0 +1,59 @@
+name: CI — Pipeline UDA
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - "maria-denis/projeto-4/**"
+  pull_request:
+    branches: [dev, main]
+    paths:
+      - "maria-denis/projeto-4/**"
+
+defaults:
+  run:
+    working-directory: maria-denis/projeto-4
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar ruff
+        run: pip install ruff
+      - name: Verificar estilo e erros
+        run: ruff check app/ tests/
+
+  testes:
+    name: Testes (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Executar testes
+        run: pytest tests/ -v --tb=short
+        env:
+          # Chave vazia: testes usam mocks e nao chamam a API real
+          ANTHROPIC_API_KEY: ""
+          DATABASE_URL: "sqlite:///:memory:"
+
+  segredos:
+    name: Verificar segredos nao commitados
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checar que .env nao existe no repositorio
+        run: |
+          if [ -f .env ]; then
+            echo "ERRO: arquivo .env encontrado no repositorio — remova antes do merge!"
+            exit 1
+          fi
+          echo ".env nao encontrado — OK"
