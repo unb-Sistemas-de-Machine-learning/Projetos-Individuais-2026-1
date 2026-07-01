@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=sqlite:///./data/uda.db
+    restart: unless-stopped
+
+  scheduler:
+    build: .
+    command: python -m app.scraper.scheduler
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=sqlite:///./data/uda.db
+    depends_on:
+      - api
+    restart: unless-stopped
